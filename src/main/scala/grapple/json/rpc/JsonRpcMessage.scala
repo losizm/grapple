@@ -356,7 +356,7 @@ object JsonRpcResponse:
    * @param id message identifier
    * @param result result
    */
-  def apply(version: String, id: JsonRpcIdentifier, result: JsonValue): JsonRpcResponse =
+  def apply(version: String, id: JsonRpcIdentifier, result: JsonValueParam): JsonRpcResponse =
     JsonRpcResponseBuilder()
       .version(version)
       .id(id)

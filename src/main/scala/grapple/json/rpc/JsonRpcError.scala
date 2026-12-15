@@ -69,7 +69,7 @@ object JsonRpcError:
    * @param message error message
    * @param data error data
    */
-  def apply(code: Int, message: String, data: JsonValue): JsonRpcError =
+  def apply(code: Int, message: String, data: JsonValueParam): JsonRpcError =
     apply(code, message, Some(data))
 
   /**
@@ -79,14 +79,14 @@ object JsonRpcError:
    * @param message error message
    * @param data optional error data
    */
-  def apply(code: Int, message: String, data: Option[JsonValue]): JsonRpcError =
+  def apply(code: Int, message: String, data: Option[JsonValueParam]): JsonRpcError =
     code match
-      case -32700 => new ParseError(message, data)
-      case -32600 => new InvalidRequest(message, data)
-      case -32601 => new MethodNotFound(message, data)
-      case -32602 => new InvalidParams(message, data)
-      case -32603 => new InternalError(message, data)
-      case _      => new JsonRpcError(code, message, data)
+      case -32700 => new ParseError(message, data.map(ToJsonValue))
+      case -32600 => new InvalidRequest(message, data.map(ToJsonValue))
+      case -32601 => new MethodNotFound(message, data.map(ToJsonValue))
+      case -32602 => new InvalidParams(message, data.map(ToJsonValue))
+      case -32603 => new InternalError(message, data.map(ToJsonValue))
+      case _      => new JsonRpcError(code, message, data.map(ToJsonValue))
 
   /**
    * Deconstructs `JsonRpcError` to its `code`, `message`, and `data`.
@@ -111,15 +111,7 @@ object ParseError:
    *
    * @param data error data
    */
-  def apply(data: String): ParseError =
-    apply(Option(JsonString(data)))
-
-  /**
-   * Creates `ParseError` with data.
-   *
-   * @param data error data
-   */
-  def apply(data: JsonValue): ParseError =
+  def apply(data: JsonValueParam): ParseError =
     apply(Option(data))
 
   /**
@@ -127,8 +119,8 @@ object ParseError:
    *
    * @param data optional error data
    */
-  def apply(data: Option[JsonValue]): ParseError =
-    new ParseError(data)
+  def apply(data: Option[JsonValueParam]): ParseError =
+    new ParseError(data.map(ToJsonValue))
 
   /**
    * Deconstructs `ParseError` to its `code`, `message`, and `data`.
@@ -153,15 +145,7 @@ object InvalidRequest:
    *
    * @param data error data
    */
-  def apply(data: String): InvalidRequest =
-    apply(Option(JsonString(data)))
-
-  /**
-   * Creates `InvalidRequest` with data.
-   *
-   * @param data error data
-   */
-  def apply(data: JsonValue): InvalidRequest =
+  def apply(data: JsonValueParam): InvalidRequest =
     apply(Option(data))
 
   /**
@@ -169,8 +153,8 @@ object InvalidRequest:
    *
    * @param data optional error data
    */
-  def apply(data: Option[JsonValue]): InvalidRequest =
-    new InvalidRequest(data)
+  def apply(data: Option[JsonValueParam]): InvalidRequest =
+    new InvalidRequest(data.map(ToJsonValue))
 
   /**
    * Deconstructs `InvalidRequest` error to its `code`, `message`, and `data`.
@@ -195,15 +179,7 @@ object MethodNotFound:
    *
    * @param data error data
    */
-  def apply(data: String): MethodNotFound =
-    apply(Option(JsonString(data)))
-
-  /**
-   * Creates `MethodNotFound` with data.
-   *
-   * @param data error data
-   */
-  def apply(data: JsonValue): MethodNotFound =
+  def apply(data: JsonValueParam): MethodNotFound =
     apply(Option(data))
 
   /**
@@ -211,8 +187,8 @@ object MethodNotFound:
    *
    * @param data optional error data
    */
-  def apply(data: Option[JsonValue]): MethodNotFound =
-    new MethodNotFound(data)
+  def apply(data: Option[JsonValueParam]): MethodNotFound =
+    new MethodNotFound(data.map(ToJsonValue))
 
   /**
    * Deconstructs `MethodNotFound` error to its `code`, `message`, and `data`.
@@ -237,15 +213,7 @@ object InvalidParams:
    *
    * @param data error data
    */
-  def apply(data: String): InvalidParams =
-    apply(Option(JsonString(data)))
-
-  /**
-   * Creates `InvalidParams` with data.
-   *
-   * @param data error data
-   */
-  def apply(data: JsonValue): InvalidParams =
+  def apply(data: JsonValueParam): InvalidParams =
     apply(Option(data))
 
   /**
@@ -253,8 +221,8 @@ object InvalidParams:
    *
    * @param data optional error data
    */
-  def apply(data: Option[JsonValue]): InvalidParams =
-    new InvalidParams(data)
+  def apply(data: Option[JsonValueParam]): InvalidParams =
+    new InvalidParams(data.map(ToJsonValue))
 
   /**
    * Deconstructs `InvalidParams` error to its `code`, `message`, and `data`.
@@ -277,17 +245,9 @@ object InternalError:
   /**
    * Creates `InternalError` with data.
    *
-   * @param data error data
-   */
-  def apply(data: String): InternalError =
-    apply(Option(JsonString(data)))
-
-  /**
-   * Creates `InternalError` with data.
-   *
    * @param data additional information about error
    */
-  def apply(data: JsonValue): InternalError =
+  def apply(data: JsonValueParam): InternalError =
     apply(Option(data))
 
   /**
@@ -295,8 +255,8 @@ object InternalError:
    *
    * @param data optional error data
    */
-  def apply(data: Option[JsonValue]): InternalError =
-    new InternalError(data)
+  def apply(data: Option[JsonValueParam]): InternalError =
+    new InternalError(data.map(ToJsonValue))
 
   /**
    * Deconstructs `InternalError` error to its `code`, `message`, and `data`.

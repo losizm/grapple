@@ -59,18 +59,19 @@ final class JsonRpcResponseBuilder:
    *
    * @see [[toJsonRpcError]]
    */
-  def tryResult(value: => JsonValue)(using onFailure: PartialFunction[Throwable, JsonRpcError]): this.type =
+  def tryResult(value: => JsonValueParam)(using onFailure: PartialFunction[Throwable, JsonRpcError]): this.type =
     Try(value)
+      .map(ToJsonValue)
       .map(result(_))
       .recover { case err if onFailure.isDefinedAt(err) => error(onFailure(err)) }
       .get
     this
 
   /** Sets result. */
-  def result(value: JsonValue): this.type =
+  def result(value: JsonValueParam): this.type =
     if value == null then
       throw NullPointerException()
-    _content = Right(value)
+    _content = Right(ToJsonValue(value))
     this
 
   /** Sets error. */
@@ -87,7 +88,7 @@ final class JsonRpcResponseBuilder:
    * @param message error message
    * @param data optional additional data
    */
-  def error(code: Int, message: String, data: Option[JsonValue]): this.type =
+  def error(code: Int, message: String, data: Option[JsonValueParam]): this.type =
     error(JsonRpcError(code, message, data))
 
   /**
@@ -97,7 +98,7 @@ final class JsonRpcResponseBuilder:
    * @param message error message
    * @param data additional data
    */
-  def error(code: Int, message: String, data: JsonValue): this.type =
+  def error(code: Int, message: String, data: JsonValueParam): this.type =
     error(JsonRpcError(code, message, data))
 
   /** Sets attributes. */
