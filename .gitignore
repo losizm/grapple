@@ -1,4 +1,20 @@
-target/
-.bsp/
-.DS_Store
+# Metals
+.metals/
+metals.sbt
+
+# Vim
 *.swp
+
+# VS Code
+.vscode/
+
+# IntelliJ
+.idea/
+
+# macOS
+.DS_Store
+
+# Miscellaneous
+target/
+.bloop/
+.bsp/
