@@ -195,6 +195,18 @@ given iterableJsonOutput[T, C[T] <: Iterable[T]](using output: JsonOutput[T]): J
     (builder, value) => builder.add(output.write(value))
   }.toJsonArray()
 
+/** Provides JSON input for `Iterator[T]`. */
+given iteratorJsonInput[T, C[T] <: Iterator[T]](using input: JsonInput[T])(using factory: Factory[T, C[T]]): JsonInput[C[T]] =
+  expect[JsonArray](_).values.foldLeft(factory.newBuilder) {
+    (builder, value) => builder += input.read(value)
+  }.result
+
+/** Provides JSON output for `Iterator[T]`. */
+given iteratorJsonOutput[T, C[T] <: Iterator[T]](using output: JsonOutput[T]): JsonOutput[C[T]] =
+  _.foldLeft(JsonArrayBuilder()) {
+    (builder, value) => builder.add(output.write(value))
+  }.toJsonArray()
+
 /** Provides JSON input for `Map[String, T]`. */
 given mapJsonInput[T, C[T] <: Map[String, T]](using input: JsonInput[T])(using factory: Factory[(String, T), C[T]]): JsonInput[C[T]] =
   expect[JsonObject](_).fields.foldLeft(factory.newBuilder) {

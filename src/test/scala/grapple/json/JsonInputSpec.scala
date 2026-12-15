@@ -150,3 +150,8 @@ class JsonInputSpec extends org.scalatest.flatspec.AnyFlatSpec:
     assert(array(1) == User(1000, "guest", Set("guest")))
     assert(array(2) == User(1001, "other", Set("other")))
   }
+
+  it should "read Iterator from JsonArray" in {
+    assert { Json.arr(1, 1, 2, 3, 5).as[Iterator[Int]].toSeq == Seq(1, 1, 2, 3, 5) }
+    assert { Json.arr("a", "BB", "Ccc").as[Iterator[String]].toSeq == Seq("a", "BB", "Ccc") }
+  }

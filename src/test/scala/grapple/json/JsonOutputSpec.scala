@@ -98,3 +98,11 @@ class JsonOutputSpec extends org.scalatest.flatspec.AnyFlatSpec:
     assert(arr(8) == Json.obj("id" -> 0,    "name" -> "root",  "groups" -> Set("root", "admin")))
     assert(arr(9)  == JsonNull)
   }
+
+  it should "write Iterator to JsonArray" in {
+    val iter1 = Seq(1, 1, 2, 3, 5).iterator
+    assert { Json.toJson(iter1) == Json.arr(1, 1, 2, 3, 5) }
+
+    val iter2 = Seq("a", "BB",  "Ccc").iterator
+    assert { Json.toJson(iter2) == Json.arr("a", "BB", "Ccc") }
+  }
