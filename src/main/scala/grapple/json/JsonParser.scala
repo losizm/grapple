@@ -22,8 +22,6 @@ import java.nio.file.Path
  * Defines JSON parser.
  *
  * {{{
- * import scala.language.implicitConversions
- *
  * import grapple.json.{ *, given }
  * import grapple.json.JsonParser.Event
  *
@@ -70,8 +68,6 @@ trait JsonParser extends Iterator[JsonParser.Event], AutoCloseable:
    * Parses and collects remainder of current JSON object.
    *
    * {{{
-   * import scala.language.implicitConversions
-   *
    * import grapple.json.{ Json, JsonParser, given }
    * import grapple.json.JsonParser.Event
    *
@@ -89,8 +85,6 @@ trait JsonParser extends Iterator[JsonParser.Event], AutoCloseable:
    * Parses and collects remainder of current JSON array.
    *
    * {{{
-   * import scala.language.implicitConversions
-   *
    * import grapple.json.{ Json, JsonParser, given }
    * import grapple.json.JsonParser.Event
    *

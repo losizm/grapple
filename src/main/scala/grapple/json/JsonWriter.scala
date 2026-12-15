@@ -24,8 +24,6 @@ import java.nio.file.Path
  * {{{
  * import java.io.StringWriter
  *
- * import scala.language.implicitConversions
- *
  * import grapple.json.{ *, given }
  *
  * val buf = StringWriter()

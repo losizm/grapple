@@ -25,8 +25,6 @@ import scala.io.Source
  * Provides JSON utilities.
  *
  * {{{
- * import scala.language.implicitConversions
- *
  * import grapple.json.{ *, given }
  *
  * // Create JSON object

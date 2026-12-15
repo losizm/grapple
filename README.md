@@ -8,37 +8,35 @@ The JSON library for Scala.
 To get started, add **Grapple** to your project:
 
 ```scala
-libraryDependencies += "com.github.losizm" %% "grapple" % "18.1.1"
+libraryDependencies += "com.github.losizm" %% "grapple" % "19.0.0"
 ```
 
-## Let's Grapple!
+## Grapple in Action
 **Grapple** is for reading and writing JSON content. It provides utilities for
-mapping instances of your classes to JSON values.
+mapping class instances to JSON values.
 
 ### Usual Suspects
 To model standard JSON values, the library includes the usual suspects:
 `JsonObject`, `JsonArray`, `JsonString`, `JsonNumber`, `JsonBoolean`, and
-`JsonNull`. However, when using implicit conversions, you're not required to
-deal with these classes directly.
+`JsonNull`.
 
 ### Reading and Writing
 Reading and writing are powered by `JsonInput` and `JsonOutput`. They convert
-values to and from JSON, and library-provided implementations are included for
-working with standard types like `String`, `Int`, etc. You must provide custom
-implementations for converting to and from instances of your classes.
+JSON values to and from class instances, with library-provided implementations
+for working with standard types like `String`, `Int`, etc. You must provide
+custom implementations for converting to and from instances of your classes.
 
 ```scala
-import scala.language.implicitConversions
-
 import grapple.json.{ *, given }
 
 case class User(id: Int, name: String)
 
 // Define how to convert JsonValue to User
-given JsonInput[User] with
-  def read(json: JsonValue) = User(json("id"), json("name"))
+given JsonInput[User] =
+  case obj: JsonObject => User(obj.getInt("id"), obj.getString("name"))
+  case _ => throw JsonExpectationError("Expected JSON object for User")
 
-val json = Json.parse("""{ "id": 1000, "name": "lupita" }""")
+val json = Json.parse("""{ "id": 1000, "name": "lupita" }""").as[JsonObject]
 
 // Read JsonValue as User
 val user = json.as[User]
@@ -46,13 +44,13 @@ assert { user.id == 1000 }
 assert { user.name == "lupita" }
 
 // Define how to convert User to JsonValue
-given JsonOutput[User] with
-  def write(u: User) = Json.obj("id" -> u.id, "name" -> u.name)
+given JsonOutput[User] =
+  case User(id, name) => Json.obj("id" -> id, "name" -> name)
 
 // Write User to JsonValue
-val dupe = Json.toJson(user)
-assert { dupe("id").as[Int] == 1000 }
-assert { dupe("name").as[String] == "lupita" }
+val dupe = Json.toJson(user).as[JsonObject]
+assert { dupe.getInt("id") == 1000 }
+assert { dupe.getString("name") == "lupita" }
 ```
 
 Special implementations are available for working with collections. For example,
@@ -80,7 +78,7 @@ val userSet  = json.as[Set[User]]
 val userArray = json.as[Array[User]]
 
 // Write Seq[User] to JsonArray
-val jsonUsers = Json.toJson(users)
+val jsonUsers = Json.toJson(users).as[JsonArray]
 assert { jsonUsers(0) == Json.obj("id" -> 0, "name" -> "root") }
 assert { jsonUsers(1) == Json.obj("id" -> 1000, "name" -> "lupita") }
 ```
@@ -90,15 +88,14 @@ You can traverse `JsonObject` and `JsonArray` to extract nested values. The `\`
 extension method makes this clean and easy.
 
 ```scala
-import scala.language.implicitConversions
-
 import grapple.json.{ *, given }
 
 case class User(id: Int, name: String)
 
 // Define how to convert JsonValue to User
 given JsonInput[User] =
-  json => User(json("id"), json("name"))
+  case obj: JsonObject => User(obj.getInt("id"), obj.getString("name"))
+  case _ => throw JsonExpectationError("Expected JSON object for User")
 
 val json = Json.parse("""{
   "node": {
@@ -139,8 +136,6 @@ the entire structure in memory.
 ```scala
 import java.io.StringWriter
 
-import scala.language.implicitConversions
-
 import grapple.json.{ *, given }
 
 val buf = StringWriter()
@@ -162,7 +157,7 @@ try
   out.writeEnd()                  // end root object
   out.flush()
 
-  val json = Json.parse(buf.toString)
+  val json = Json.parse(buf.toString).as[JsonObject]
   assert { json("id") == JsonNumber(1000) }
   assert { json("name") == JsonString("lupita") }
   assert { json("groups") == Json.arr("lupita", "admin", "sudoer") }
@@ -184,17 +179,17 @@ try
 
   // Get key and value
   assert { parser.next() == Event.Key("id") }
-  assert { parser.next() == Event.Value(1000) }
+  assert { parser.next() == Event.Value(JsonNumber(1000)) }
 
   // Get key and value
   assert { parser.next() == Event.Key("name") }
-  assert { parser.next() == Event.Value("lupita") }
+  assert { parser.next() == Event.Value(JsonString("lupita")) }
 
   // Get key and value
   assert { parser.next() == Event.Key("groups") }
   assert { parser.next() == Event.StartArray } // start nested array
-  assert { parser.next() == Event.Value("lupita") }
-  assert { parser.next() == Event.Value("admin") }
+  assert { parser.next() == Event.Value(JsonString("lupita")) }
+  assert { parser.next() == Event.Value(JsonString("admin")) }
   assert { parser.next() == Event.EndArray }   // end nested array
 
   // Get final event (end root object)
@@ -244,10 +239,10 @@ val request = JsonRpcRequestBuilder()
 val response = JsonRpcResponseBuilder()
   .version(request.version)
   .id(request.id)
-  .resultOrError {
+  .tryResult {
     request.method match
       case "sum" => request.params.get.as[Params].sum
-      case name  => MethodNotFound(name)
+      case name  => throw MethodNotFound(name)
   }.toJsonRpcResponse()
 ```
 
@@ -264,7 +259,7 @@ val request = Json.parse("""{
 assert { request.version == "2.0" }
 assert { request.id.string == "590d24ae-500a-486c-8d73-8035e78529bd" }
 assert { request.method == "sum" }
-assert { request.params.exists(_.as[Params] == Params(1, 2, 3)) }
+assert { request.params.contains(Json.arr(1, 2, 3)) }
 
 val response = Json.parse("""{
   "jsonrpc": "2.0",
@@ -320,7 +315,7 @@ val userSchema = JsonSchema.load(File("user-schema.json"))
 
 There is full support for all [JSON Schema keywords](https://json-schema.org/understanding-json-schema/keywords)
 defined in [Draft 2020-12](https://json-schema.org/draft/2020-12/), so you can
-certainly create schemas describing more complex structures than shown here.
+create schemas describing more complex structures than shown here.
 
 ## API Documentation
 See [scaladoc](https://losizm.github.io/grapple/latest/api/index.html)

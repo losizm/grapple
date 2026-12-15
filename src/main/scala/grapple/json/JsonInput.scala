@@ -19,15 +19,14 @@ package grapple.json
  * Defines JSON input conversion.
  *
  * {{{
- * import scala.language.implicitConversions
- *
  * import grapple.json.{ *, given }
  *
  * case class User(id: Int, name: String)
  *
  * // Define how to convert JsonValue to User
  * given userInput: JsonInput[User] =
- *   json => User(json("id"), json("name"))
+ *   case obj: JsonObject => User(obj.getInt("id"), obj.getString("name"))
+ *   case _ => throw JsonExpectationError("Expected JsonObject for User")
  *
  * val json = Json.obj("id" -> 0, "name" -> "root")
  * assert { json.as[User] == User(0, "root") }

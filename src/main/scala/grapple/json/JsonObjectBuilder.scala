@@ -22,8 +22,6 @@ import scala.collection.mutable.{ SeqMap as MutableSeqMap }
  * Defines JSON object builder.
  *
  * {{{
- * import scala.language.implicitConversions
- *
  * import grapple.json.{ *, given }
  *
  * val user = JsonObjectBuilder()

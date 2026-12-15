@@ -21,8 +21,6 @@ import scala.collection.mutable.ListBuffer
  * Defines JSON array builder.
  *
  * {{{
- * import scala.language.implicitConversions
- *
  * import grapple.json.{ *, given }
  *
  * val user = JsonArrayBuilder()
