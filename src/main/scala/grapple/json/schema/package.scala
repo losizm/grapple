@@ -67,10 +67,3 @@ private def ToDataType: PartialFunction[DataTypeParam, DataType] =
 private def ToEncoding: PartialFunction[EncodingParam, Encoding] =
   case value: Encoding => value
   case value: String   => Encoding(value)
-
-private def ToJsonSchema: PartialFunction[JsonSchemaParam, JsonSchema] =
-  case value: JsonSchema  => value
-  case value: DataType    => ObjectJsonSchema(kind = Seq(value))
-  case value: String      => ObjectJsonSchema(kind = Seq(DataType(value)))
-  case value: JsonBoolean => BooleanJsonSchema(value.value)
-  case value: Boolean     => BooleanJsonSchema(value)

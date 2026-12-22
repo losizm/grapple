@@ -478,9 +478,9 @@ object JsonSchema:
     schema.toJsonSchema()
 
   /**
-   * Creates JSON schema from supplied JSON value.
+   * Renders JSON schema from parameter.
    *
-   * @param value JSON value
+   * @param param JSON schema parameter
    *
    * @return JSON schema
    *
@@ -496,8 +496,13 @@ object JsonSchema:
    * assert { schema.toJsonValue == JsonTrue }
    * }}}
    */
-  def from(value: JsonValueParam): JsonSchema =
-    JsonValue.from(value).as[JsonSchema]
+  def from(param: JsonSchemaParam): JsonSchema =
+    param match
+      case param: JsonSchema  => param
+      case param: DataType    => ObjectJsonSchema(kind = Seq(param))
+      case param: String      => ObjectJsonSchema(kind = Seq(DataType(param)))
+      case param: JsonBoolean => BooleanJsonSchema(param.value)
+      case param: Boolean     => BooleanJsonSchema(param)
 
   /**
    * Loads JSON schema.

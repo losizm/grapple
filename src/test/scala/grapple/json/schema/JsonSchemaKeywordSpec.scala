@@ -223,7 +223,7 @@ class JsonSchemaKeywordSpec extends org.scalatest.flatspec.AnyFlatSpec:
 
     info(schema3.dump())
     assert { schema3.kind == Seq(ArrayType) }
-    assert { schema3.prefixItems.contains(Seq("integer", "string", "string", "object", true).map(ToJsonSchema)) }
+    assert { schema3.prefixItems.contains(Seq("integer", "string", "string", "object", true).map(JsonSchema.from)) }
     assert { schema3.items.isEmpty }
     assert { schema3.minItems.isEmpty }
     assert { schema3.maxItems.isEmpty }
@@ -244,7 +244,7 @@ class JsonSchemaKeywordSpec extends org.scalatest.flatspec.AnyFlatSpec:
 
     info(schema4.dump())
     assert { schema4.kind == Seq(ArrayType) }
-    assert { schema4.prefixItems.contains(Seq("integer", "string", "string", "object", true).map(ToJsonSchema)) }
+    assert { schema4.prefixItems.contains(Seq("integer", "string", "string", "object", true).map(JsonSchema.from)) }
     assert { schema4.items.isEmpty }
     assert { schema4.minItems.isEmpty }
     assert { schema4.maxItems.isEmpty }
