@@ -8,7 +8,7 @@ The JSON library for Scala.
 To get started, add **Grapple** to your project:
 
 ```scala
-libraryDependencies += "com.github.losizm" %% "grapple" % "19.0.0"
+libraryDependencies += "com.github.losizm" %% "grapple" % "20.0.0"
 ```
 
 ## Grapple in Action
