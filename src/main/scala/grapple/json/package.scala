@@ -20,17 +20,6 @@ import scala.reflect.ClassTag
 /** Defines type alias for JSON value parameter. */
 type JsonValueParam = JsonValue | String | Boolean | Int | Long | Float | Double | BigInt | BigDecimal
 
-private def ToJsonValue: PartialFunction[JsonValueParam, JsonValue] =
-  case value: JsonValue  => value
-  case value: String     => JsonString(value)
-  case value: Boolean    => JsonBoolean(value)
-  case value: Int        => JsonNumber(value)
-  case value: Long       => JsonNumber(value)
-  case value: Float      => JsonNumber(value)
-  case value: Double     => JsonNumber(value)
-  case value: BigInt     => JsonNumber(value)
-  case value: BigDecimal => JsonNumber(value)
-
 private inline def expect[T <: JsonValue](value: JsonValue)(using ctag: ClassTag[T]): T =
   try
     value.asInstanceOf[T]

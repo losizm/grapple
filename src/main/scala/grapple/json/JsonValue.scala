@@ -28,6 +28,27 @@ sealed trait JsonValue:
   final def as[T](using input: JsonInput[T]): T =
     input.read(this)
 
+/** Provides JSON value renderer. */
+object JsonValue:
+  /**
+   * Renders JSON value from parameter.
+   *
+   * @param param JSON parameter
+   *
+   * @return JSON value
+   */
+  def from(param: JsonValueParam): JsonValue =
+    param match
+      case param: JsonValue  => param
+      case param: String     => JsonString(param)
+      case param: Boolean    => JsonBoolean(param)
+      case param: Int        => JsonNumber(param)
+      case param: Long       => JsonNumber(param)
+      case param: Float      => JsonNumber(param)
+      case param: Double     => JsonNumber(param)
+      case param: BigInt     => JsonNumber(param)
+      case param: BigDecimal => JsonNumber(param)
+
 /** Represents JSON null. */
 case object JsonNull extends JsonValue:
   /**
@@ -420,7 +441,7 @@ object JsonObject:
       case true  => emptyObject
       case false =>
         fields.foldLeft(JsonObjectBuilder()) { (builder, field) =>
-          builder.add(field._1, ToJsonValue(field._2))
+          builder.add(field._1, JsonValue.from(field._2))
         }.toJsonObject()
 
   /** Creates JSON object with supplied fields. */
@@ -429,7 +450,7 @@ object JsonObject:
       case true  => emptyObject
       case false =>
         fields.foldLeft(JsonObjectBuilder()) { (builder, field) =>
-          builder.add(field._1, ToJsonValue(field._2))
+          builder.add(field._1, JsonValue.from(field._2))
         }.toJsonObject()
 
   /** Deconstructs JSON object. */
@@ -692,7 +713,7 @@ object JsonArray:
   def apply(values: Seq[JsonValueParam]): JsonArray =
     values.isEmpty match
       case true  => emptyArray
-      case false => values.foldLeft(JsonArrayBuilder())(_ add ToJsonValue(_)).toJsonArray()
+      case false => values.foldLeft(JsonArrayBuilder())(_ add JsonValue.from(_)).toJsonArray()
 
   /** Deconstructs JSON array. */
   def unapply(json: JsonArray): Option[Seq[JsonValue]] =

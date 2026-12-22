@@ -497,7 +497,7 @@ object JsonSchema:
    * }}}
    */
   def from(value: JsonValueParam): JsonSchema =
-    ToJsonValue(value).as[JsonSchema]
+    JsonValue.from(value).as[JsonSchema]
 
   /**
    * Loads JSON schema.

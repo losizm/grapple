@@ -61,7 +61,7 @@ final class JsonRpcResponseBuilder:
    */
   def tryResult(value: => JsonValueParam)(using onFailure: PartialFunction[Throwable, JsonRpcError]): this.type =
     Try(value)
-      .map(ToJsonValue)
+      .map(JsonValue.from)
       .map(result(_))
       .recover { case err if onFailure.isDefinedAt(err) => error(onFailure(err)) }
       .get
@@ -71,7 +71,7 @@ final class JsonRpcResponseBuilder:
   def result(value: JsonValueParam): this.type =
     if value == null then
       throw NullPointerException()
-    _content = Right(ToJsonValue(value))
+    _content = Right(JsonValue.from(value))
     this
 
   /** Sets error. */

@@ -34,7 +34,7 @@ private case class JsonArrayImpl(values: Seq[JsonValue]) extends JsonArray:
       throw JsonArrayError(index, IndexOutOfBoundsException(index))
     if value == null then
       throw NullPointerException()
-    JsonArrayImpl(values.updated(index, ToJsonValue(value)))
+    JsonArrayImpl(values.updated(index, JsonValue.from(value)))
 
   def removed(index: Int): JsonArray =
     if index < 0 || index >= size then
@@ -51,12 +51,12 @@ private case class JsonArrayImpl(values: Seq[JsonValue]) extends JsonArray:
   def +:(value: JsonValueParam): JsonArray =
     if value == null then
       throw NullPointerException()
-    JsonArrayImpl(ToJsonValue(value) +: values)
+    JsonArrayImpl(JsonValue.from(value) +: values)
 
   @targetName("append")
   def :+(value: JsonValueParam): JsonArray =
     if value == null then
       throw NullPointerException()
-    JsonArrayImpl(values :+ ToJsonValue(value))
+    JsonArrayImpl(values :+ JsonValue.from(value))
 
   override lazy val toString = values.mkString("[", ",", "]")

@@ -35,7 +35,7 @@ private case class JsonObjectImpl(fields: Map[String, JsonValue]) extends JsonOb
   def updated(key: String, value: JsonValueParam): JsonObject =
     if key == null || value == null then
       throw NullPointerException()
-    JsonObjectImpl(fields.updated(key, ToJsonValue(value)))
+    JsonObjectImpl(fields.updated(key, JsonValue.from(value)))
 
   def removed(key: String): JsonObject =
     if key == null then

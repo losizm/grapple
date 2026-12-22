@@ -46,7 +46,7 @@ given jsonValueJsonInput: JsonInput[JsonValue] = identity(_)
  * val list = Seq(JsonString("x"), JsonNumber(1), JsonTrue)
  *
  * // Requires jsonValueJsonOutput
- * val json = Json.toJson(list) 
+ * val json = Json.toJson(list)
  * }}}
  */
 given jsonValueJsonOutput: JsonOutput[JsonValue] = identity(_)
