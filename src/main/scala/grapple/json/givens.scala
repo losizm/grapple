@@ -187,7 +187,7 @@ given arrayJsonOutput[T](using output: JsonOutput[T]): JsonOutput[Array[T]] =
 given iterableJsonInput[T, C[T] <: Iterable[T]](using input: JsonInput[T])(using factory: Factory[T, C[T]]): JsonInput[C[T]] =
   expect[JsonArray](_).values.foldLeft(factory.newBuilder) {
     (builder, value) => builder += input.read(value)
-  }.result
+  }.result()
 
 /** Provides JSON output for `Iterable[T]`. */
 given iterableJsonOutput[T, C[T] <: Iterable[T]](using output: JsonOutput[T]): JsonOutput[C[T]] =
@@ -199,7 +199,7 @@ given iterableJsonOutput[T, C[T] <: Iterable[T]](using output: JsonOutput[T]): J
 given iteratorJsonInput[T, C[T] <: Iterator[T]](using input: JsonInput[T])(using factory: Factory[T, C[T]]): JsonInput[C[T]] =
   expect[JsonArray](_).values.foldLeft(factory.newBuilder) {
     (builder, value) => builder += input.read(value)
-  }.result
+  }.result()
 
 /** Provides JSON output for `Iterator[T]`. */
 given iteratorJsonOutput[T, C[T] <: Iterator[T]](using output: JsonOutput[T]): JsonOutput[C[T]] =
@@ -211,7 +211,7 @@ given iteratorJsonOutput[T, C[T] <: Iterator[T]](using output: JsonOutput[T]): J
 given mapJsonInput[T, C[T] <: Map[String, T]](using input: JsonInput[T])(using factory: Factory[(String, T), C[T]]): JsonInput[C[T]] =
   expect[JsonObject](_).fields.foldLeft(factory.newBuilder) {
     case (builder, (key, value)) => builder += key -> input.read(value)
-  }.result
+  }.result()
 
 /** Provides JSON output for `Map[String, T]`. */
 given mapJsonOutput[T, C[T] <: Map[String, T]](using output: JsonOutput[T]): JsonOutput[C[T]] =

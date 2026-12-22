@@ -2,12 +2,12 @@ organization := "com.github.losizm"
 name         := "grapple"
 version      := "20.0.0-SNAPSHOT"
 description  := "The JSON library for Scala"
-homepage     := Some(url("https://github.com/losizm/grapple"))
-licenses     := List("Apache License, Version 2" -> url("http://www.apache.org/licenses/LICENSE-2.0.txt"))
+homepage     := Some(uri("https://github.com/losizm/grapple"))
+licenses     := List("Apache License, Version 2" -> uri("http://www.apache.org/licenses/LICENSE-2.0.txt"))
 
 versionScheme := Some("early-semver")
 
-scalaVersion := "3.3.7"
+scalaVersion := "3.3.9"
 scalacOptions := Seq("-deprecation", "-feature", "-new-syntax", "-Werror", "-Yno-experimental")
 
 Compile / doc / scalacOptions := Seq(
@@ -23,13 +23,13 @@ developers := List(
     id    = "losizm",
     name  = "Carlos Conyers",
     email = "carlos.conyers@hotmail.com",
-    url   = url("https://github.com/losizm")
+    url   = uri("https://github.com/losizm")
   )
 )
 
 scmInfo := Some(
   ScmInfo(
-    url("https://github.com/losizm/grapple"),
+    uri("https://github.com/losizm/grapple"),
     "scm:git@github.com:losizm/grapple.git"
   )
 )
